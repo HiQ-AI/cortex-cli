@@ -6,7 +6,7 @@ unset CORTEX_MANIFEST VERSION
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export CLAUDE_CONFIG_DIR="$work/config"
-[ "$(./cortex version)" = 1.0.0 ]
+[ "$(./cortex version)" = 1.0.1 ]
 ./cortex skill install
 src=skills/cortex/SKILL.md
 if [ ! -f "$src" ]; then src=cortex-skill.md; fi
@@ -29,3 +29,30 @@ if ./cortex install '@unknown' 2>/dev/null; then exit 1; fi
 tmp=$work/bare.json
 printf '{"tools":{"bare":{"commands":["bare"]}},"roles":{}}\n' > "$tmp"
 if CORTEX_MANIFEST="$tmp" ./cortex install bare 2>/dev/null; then exit 1; fi
+mkdir -p "$work/bin"
+cat > "$work/bin/comms" <<'EOF'
+#!/bin/sh
+[ "${1-}" = status ] && exit "${FAKE_COMMS_RC:-0}"
+exit 2
+EOF
+cat > "$work/bin/merc" <<'EOF'
+#!/bin/sh
+[ "${1-}" = version ] && { printf 'v0.1.1\n'; exit 0; }
+exit 2
+EOF
+cat > "$work/bin/cortex-gtm" <<'EOF'
+#!/bin/sh
+printf 'boom\n' >&2
+printf '{"ok":false}\n'
+exit 3
+EOF
+chmod +x "$work/bin/comms" "$work/bin/merc" "$work/bin/cortex-gtm"
+doc_ok=$(PATH="$work/bin:$PATH" ./cortex doctor comms merc)
+printf '%s\n' "$doc_ok" | grep -q '^comms	yes	local (daemon running)	-$'
+printf '%s\n' "$doc_ok" | grep -q '^merc	yes	local (v0.1.1)	-$'
+if doc_down=$(PATH="$work/bin:$PATH" FAKE_COMMS_RC=1 ./cortex doctor comms); then exit 1; fi
+printf '%s\n' "$doc_down" | grep -q '^comms	yes	local (daemon down)	comms status$'
+gtm_err="$work/gtm.err"
+if doc_gtm=$(PATH="$work/bin:$PATH" ./cortex doctor gtm 2>"$gtm_err"); then exit 1; fi
+[ ! -s "$gtm_err" ]
+printf '%s\n' "$doc_gtm" | grep -q '^gtm	yes	-	cortex-gtm login --json$'
