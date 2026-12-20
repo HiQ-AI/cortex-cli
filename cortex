@@ -66,7 +66,7 @@ actor = (i.get("act") or {}).get("sub")
 print("授权人：", i.get("userName", ""), i["sub"], "企业：", i.get("tenantName", ""), i.get("tenantId", ""), "助理：" + actor if actor else "无助理委托")
 sys.exit(0 if actor and i["sub"] and i.get("tenantId") else 1)
 ' "$1" ;;
-        gtm) result=$("$tool" doctor --json) || return 1
+        gtm) result=$("$tool" doctor --json 2>/dev/null) || return 1
             printf '%s' "$result" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["data"]["userId"])' ;;
         dws) "$tool" contact +me --format json --jq '.name // .data.name' ;;
         *) "$tool" whoami --json | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["userId"])' ;;
@@ -80,7 +80,7 @@ installed() {
 }
 
 case "${1-}" in
-    version) printf '%s\n' "${VERSION:-1.0.0}" ;;
+    version) printf '%s\n' "${VERSION:-1.0.1}" ;;
     skill)
         if [ "${2-}" != install ] || [ "$#" -gt 3 ]; then
             printf 'Usage: cortex skill install [directory]\n' >&2
@@ -105,6 +105,24 @@ case "${1-}" in
                 usable=no
                 if "$tool" --help >/dev/null; then usable=yes; fi
                 printf 'handler\tyes\t-\toptional, CLI runnable: %s; not open to personal assistants\n' "$usable"
+                continue
+            fi
+            if [ "$name" = comms ]; then
+                if "$tool" status >/dev/null 2>&1; then
+                    printf 'comms\tyes\tlocal (daemon running)\t-\n'
+                else
+                    printf 'comms\tyes\tlocal (daemon down)\tcomms status\n'
+                    status=1
+                fi
+                continue
+            fi
+            if [ "$name" = merc ]; then
+                if ver=$("$tool" version 2>/dev/null) && [ -n "$ver" ]; then
+                    printf 'merc\tyes\tlocal (%s)\t-\n' "$ver"
+                else
+                    printf 'merc\tyes\t-\tmerc version\n'
+                    status=1
+                fi
                 continue
             fi
             if [ "$name" = fixer ] && ! "$tool" login --help | grep -q -- '--token-stdin'; then

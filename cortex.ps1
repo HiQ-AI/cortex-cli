@@ -1,7 +1,7 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $action = $args[0]
 if ($action -eq 'version') {
-    if ($env:VERSION) { $env:VERSION } else { '1.0.0' }
+    if ($env:VERSION) { $env:VERSION } else { '1.0.1' }
     return
 }
 if ($action -eq 'skill') {
@@ -90,6 +90,36 @@ if ($action -eq 'doctor') {
             "handler`tyes`t-`toptional, CLI runnable: $($LASTEXITCODE -eq 0); not open to personal assistants"
             continue
         }
+        if ($name -eq 'comms') {
+            try {
+                $ErrorActionPreference = 'Continue'
+                & $tool status *> $null
+            } finally {
+                $ErrorActionPreference = 'Stop'
+            }
+            if ($LASTEXITCODE -eq 0) {
+                "comms`tyes`tlocal (daemon running)`t-"
+            } else {
+                "comms`tyes`tlocal (daemon down)`tcomms status"
+                $status = 1
+            }
+            continue
+        }
+        if ($name -eq 'merc') {
+            try {
+                $ErrorActionPreference = 'Continue'
+                $ver = & $tool version 2>$null | Select-Object -First 1
+            } finally {
+                $ErrorActionPreference = 'Stop'
+            }
+            if ($LASTEXITCODE -eq 0 -and $ver) {
+                "merc`tyes`tlocal ($ver)`t-"
+            } else {
+                "merc`tyes`t-`tmerc version"
+                $status = 1
+            }
+            continue
+        }
         if ($name -eq 'fixer' -and !(& $tool login --help | Select-String -SimpleMatch '--token-stdin')) {
             "fixer`tyes`t-`t先执行 cortex upgrade fixer，再运行 cortex doctor fixer；保留现有登录。"
             $status = 1
@@ -125,7 +155,15 @@ if ($action -eq 'doctor') {
                 $actor = if ($i.act.sub) { "助理：$($i.act.sub)" } else { '无助理委托' }
                 if ($i) { "授权人：$($i.userName) $($i.sub) 企业：$($i.tenantName) $($i.tenantId) $actor" }
             }
-            gtm { (& $tool doctor --json | ConvertFrom-Json).data.userId }
+            gtm {
+                try {
+                    $ErrorActionPreference = 'Continue'
+                    $gtmResult = & $tool doctor --json 2>$null
+                } finally {
+                    $ErrorActionPreference = 'Stop'
+                }
+                if ($LASTEXITCODE -eq 0 -and $gtmResult) { ($gtmResult | ConvertFrom-Json).data.userId }
+            }
             dws { & $tool contact +me --format json --jq '.name // .data.name' }
             default { (& $tool whoami --json | ConvertFrom-Json).userId }
         }
