@@ -12,6 +12,13 @@ Install, upgrade and check command-line tools from one manifest.
 
 Agents: read [skills/cortex/SKILL.md](skills/cortex/SKILL.md) and [docs/onboarding.md](docs/onboarding.md) first.
 
+## When to Use
+
+- **One-shot onboarding by role.** Send one repository link to a teammate or their AI agent (`@dev`, `@data`, `@sales`, or `@general`) instead of sharing 5–7 separate install scripts and login checklists.
+- **Unified health checks and upgrades.** Check installed tools and login status with `cortex doctor`, upgrade fleets with `cortex upgrade`, and swap in your own `manifest.json` via `CORTEX_MANIFEST_URL`.
+
+**When you don't need Cortex CLI:** installing a single standalone tool directly (every tool works independently).
+
 ## Highlights
 
 | Role | Tools |
