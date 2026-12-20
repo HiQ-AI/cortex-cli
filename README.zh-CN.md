@@ -16,9 +16,27 @@
 
 入口在本机运行，无需 HiQ 账号。各工具可能要求单独登录。
 
-1. 在装有 Python 3 的 macOS 或 Linux 上，进入源码目录执行 `./cortex install`。
-2. 检查 [manifest.json](manifest.json)，执行 `./cortex install fixer` 安装 Fixer。
-3. 执行 `./cortex doctor fixer` 检查身份。要长期使用，可运行 `sh install.sh` 将入口和清单下载到 `~/.local/bin`。Windows 用户可运行 `./install.ps1`。
+macOS / Linux：
+
+```sh
+curl -fsSL https://download.hiq.earth/assistant/install.sh | sh
+```
+
+Windows PowerShell：
+
+```powershell
+irm https://download.hiq.earth/assistant/install.ps1 | iex
+```
+
+将 `~/.local/bin` 加入 `PATH`，即可按 [manifest.json](manifest.json) 列出和安装工具：
+
+```sh
+cortex install
+cortex install fixer handler comms merc
+cortex doctor fixer
+```
+
+macOS / Linux 需装有 Python 3。
 
 任何组织都可以换用自己的 `manifest.json`。将 `CORTEX_MANIFEST` 指向本地清单，或在运行 `install.sh` 时用 `CORTEX_MANIFEST_URL` 指定下载地址。
 
