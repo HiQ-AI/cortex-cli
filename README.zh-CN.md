@@ -6,11 +6,20 @@
 
 [![CI](https://github.com/HiQ-AI/cortex-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/HiQ-AI/cortex-cli/actions/workflows/ci.yml) [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
+## 直接把本页丢给你的 AI Agent
+
+> 请先读 https://github.com/HiQ-AI/cortex-cli 的技能和接入指南，按我的岗位配好工具，保留已有登录，最后告诉我哪些账号和功能已可用。
+
+Agent 优先读 [skills/cortex/SKILL.md](skills/cortex/SKILL.md) 和 [docs/onboarding.zh-CN.md](docs/onboarding.zh-CN.md)。
+
 ## 主要功能
 
-- 用 `cortex install` 列出可安装的工具。
-- 按角色分组，例如 `@data`。
-- 用 `cortex doctor` 检查各工具当前使用的账号。
+| 岗位 | 工具 |
+| --- | --- |
+| `@general` 通用 | `fixer` 任务协作、`dws` 钉钉 |
+| `@data` 数据 | `tinker` LCA 数据集编辑、`fixer`、`dws` |
+| `@sales` 销售 | `gtm` 营销管理、`fixer`、`dws` |
+| `@dev` 开发 | `fixer`、`handler` 数据库查询、`merc` 终端管理、`comms` 消息监听、`dws` |
 
 ## 快速上手
 
@@ -32,17 +41,20 @@ irm https://download.hiq.earth/assistant/install.ps1 | iex
 
 ```sh
 cortex install
-cortex install fixer handler comms merc
-cortex doctor fixer
+cortex install '@general'
+cortex doctor
+cortex upgrade fixer
+cortex skill install
+cortex version
 ```
 
 macOS / Linux 需装有 Python 3。
 
-任何组织都可以换用自己的 `manifest.json`。将 `CORTEX_MANIFEST` 指向本地清单，或在运行 `install.sh` 时用 `CORTEX_MANIFEST_URL` 指定下载地址。
+任何组织都可以换用自己的 `manifest.json`。将 `CORTEX_MANIFEST` 指向本地清单，或在运行 `install.sh` / `install.ps1` 时用 `CORTEX_MANIFEST_URL` 指定下载地址。
 
 ## 接入 AI Agent
 
-执行任务前先核对身份。通过 `./cortex fixer ready --json` 等命令调用对应工具，详见[命令约定](command-contract-v1.md)。
+执行任务前先核对身份。通过 `cortex fixer ready --json` 等命令调用对应工具，详见[命令约定](command-contract-v1.md)。
 
 ## HiQ 工具套件
 
@@ -51,9 +63,9 @@ macOS / Linux 需装有 Python 3。
 | 工具 | 定位 | 账号要求 |
 | --- | --- | --- |
 | [Fixer](https://github.com/HiQ-AI/fixer) | 人与 AI Agent 共用的任务账本与交接流 | 自部署 |
-| [Merc](https://github.com/HiQ-AI/merc) | 本机多终端小弟池与共享消息板 | 纯本机 |
+| [Merc](https://github.com/HiQ-AI/merc) | 本机多终端会话管理与共享消息板 | 纯本机 |
 | [Comms](https://github.com/HiQ-AI/comms) | 常驻 IM 消息守望守护进程与 CLI | 纯本机（需 `dws`） |
-| [Handler](https://github.com/HiQ-AI/handler) | 数据库只读查询、临时提权与变更审批网关 | 自部署 |
+| [Handler](https://github.com/HiQ-AI/handler) | 数据库只读查询与访问控制 | 自部署 |
 | **[Cortex CLI](https://github.com/HiQ-AI/cortex-cli)** | 按清单安装、升级与自检各工具的管家入口 | 纯本机 |
 | [Tinker](https://github.com/HiQ-AI/tinker) | LCA 数据集编辑器 CLI 与 stdio MCP 客户端 | 需 HiQ Editor 账号 |
 | [Environmental Data](https://github.com/HiQ-AI/environmental-data) | 可溯源 LCA 背景库与已发布 EPD 检索 CLI | 需 HiQ 账号（EPD 公开） |

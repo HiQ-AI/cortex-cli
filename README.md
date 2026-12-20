@@ -6,11 +6,20 @@ Install, upgrade and check command-line tools from one manifest.
 
 [![CI](https://github.com/HiQ-AI/cortex-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/HiQ-AI/cortex-cli/actions/workflows/ci.yml) [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
+## Hand this repo to your AI agent
+
+> Read the skill and onboarding guide at https://github.com/HiQ-AI/cortex-cli, set up the tools for my role, keep existing logins and tell me which accounts and capabilities are ready.
+
+Agents: read [skills/cortex/SKILL.md](skills/cortex/SKILL.md) and [docs/onboarding.md](docs/onboarding.md) first.
+
 ## Highlights
 
-- List available installers with `cortex install`.
-- Group tools by role, such as `@data`.
-- Check which account each tool uses with `cortex doctor`.
+| Role | Tools |
+| --- | --- |
+| `@general` General | `fixer` tasks, `dws` DingTalk |
+| `@data` Data | `tinker` LCA dataset editing, `fixer`, `dws` |
+| `@sales` Sales | `gtm` marketing, `fixer`, `dws` |
+| `@dev` Development | `fixer`, `handler` database queries, `merc` terminal sessions, `comms` message monitoring, `dws` |
 
 ## Quick Start
 
@@ -32,17 +41,20 @@ Add `~/.local/bin` to `PATH`, then list and install tools from [manifest.json](m
 
 ```sh
 cortex install
-cortex install fixer handler comms merc
-cortex doctor fixer
+cortex install '@general'
+cortex doctor
+cortex upgrade fixer
+cortex skill install
+cortex version
 ```
 
 Requires Python 3 on macOS / Linux.
 
-Any organization can supply its own `manifest.json`. Set `CORTEX_MANIFEST` to its local path or `CORTEX_MANIFEST_URL` to its download URL when running `install.sh`.
+Any organization can supply its own `manifest.json`. Set `CORTEX_MANIFEST` to its local path or `CORTEX_MANIFEST_URL` to its download URL when running `install.sh` / `install.ps1`.
 
 ## Use with AI Agents
 
-Check identity before acting. Forward commands such as `./cortex fixer ready --json` to the selected tool. See the [command contract](command-contract-v1.md).
+Check identity before acting. Forward commands such as `cortex fixer ready --json` to the selected tool. See the [command contract](command-contract-v1.md).
 
 ## HiQ Tool Suite
 
