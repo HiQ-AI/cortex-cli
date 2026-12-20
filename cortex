@@ -1,0 +1,145 @@
+#!/bin/sh
+set -eu
+dir=$(dirname "$0")
+manifest=${CORTEX_MANIFEST:-$dir/cortex-manifest.json}
+if [ -z "${CORTEX_MANIFEST:-}" ] && [ ! -f "$manifest" ]; then manifest=$dir/manifest.json; fi
+read_manifest() {
+    python3 -I -c '
+import json, re, sys
+with open(sys.argv[1], encoding="utf-8-sig") as f:
+    manifest = json.load(f)
+tools = manifest["tools"]
+action, *args = sys.argv[2:]
+if action == "get":
+    name, key = args
+    value = tools.get(name, {}).get(key, "")
+    print(" ".join(value) if isinstance(value, list) else value)
+else:
+    names = []
+    for item in args or tools:
+        if item.startswith("@"):
+            role = manifest["roles"].get(item[1:])
+            if not role:
+                sys.exit("Unknown role: " + item)
+            names.extend(role)
+        else:
+            names.append(item)
+    for name in dict.fromkeys(names):
+        if not re.fullmatch("[a-zA-Z0-9_-]+", name) or name not in tools:
+            sys.exit("Unknown tool: " + name)
+        if action != "doctor" and not tools[name].get("installer"):
+            if args:
+                sys.exit("No installer: " + name)
+            continue
+        print(name)
+' "$manifest" "$@"
+}
+
+resolve() {
+    case "$1" in ''|*[!a-zA-Z0-9_-]*) return 1 ;; esac
+    candidates=$(read_manifest get "$1" commands) || return 1
+    for candidate in ${candidates:-cortex-$1}; do
+        if command -v "$candidate"; then
+            if [ "$candidate" = hiq-editor ]; then
+                printf 'hiq-editor 已改名 tinker，执行 cortex upgrade tinker 升级。\n' >&2
+            fi
+            return 0
+        fi
+    done
+    return 1
+}
+
+identity() {
+    case "$1" in
+        fixer|tinker) result=$("$tool" whoami --json 2>&1) || {
+                printf '%s\n' "$result" | sed -e 's/先运行 fixer login .*/请查看助理接入说明。/' -e 's/.*No credential\. Set HIQ_EDITOR_TOKEN.*/未登录，请查看助理接入说明。/' -e 's/Run tinker login again\./请核对助理授权。/g' >&2
+                return 1
+            }
+            printf '%s' "$result" | python3 -I -c '
+import json, sys
+i = json.load(sys.stdin)
+if sys.argv[1] == "fixer":
+    m = i["member"]
+    print("成员：{name} ({kind}, ID {id})".format(**m), "归属人：", m.get("owner", ""), m.get("owner_id", ""), "管理员：", m["is_admin"])
+    sys.exit(0 if m["kind"] == "agent" and m.get("owner_id") and m["owner_id"] != m["id"] and m["is_admin"] is False else 1)
+actor = (i.get("act") or {}).get("sub")
+print("授权人：", i.get("userName", ""), i["sub"], "企业：", i.get("tenantName", ""), i.get("tenantId", ""), "助理：" + actor if actor else "无助理委托")
+sys.exit(0 if actor and i["sub"] and i.get("tenantId") else 1)
+' "$1" ;;
+        gtm) result=$("$tool" doctor --json) || return 1
+            printf '%s' "$result" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["data"]["userId"])' ;;
+        dws) "$tool" contact +me --format json --jq '.name // .data.name' ;;
+        *) "$tool" whoami --json | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["userId"])' ;;
+    esac
+}
+
+installed() {
+    flag=$(read_manifest get "$name" version)
+    version=$("$tool" "${flag:-version}") || return 1
+    printf '%s 已装 %s，在 %s\n' "$name" "$version" "$tool"
+}
+
+case "${1-}" in
+    doctor)
+        status=0
+        printf 'Tool\tInstalled\tIdentity\tNext\n'
+        shift
+        names=$(read_manifest doctor "$@")
+        set -- $names
+        for name do
+            tool=$(resolve "$name") || continue
+            if [ "$name" = handler ]; then
+                usable=no
+                if "$tool" --help >/dev/null; then usable=yes; fi
+                printf 'handler\tyes\t-\toptional, CLI runnable: %s; not open to personal assistants\n' "$usable"
+                continue
+            fi
+            if [ "$name" = fixer ] && ! "$tool" login --help | grep -q -- '--token-stdin'; then
+                printf 'fixer\tyes\t-\t先执行 cortex upgrade fixer，再运行 cortex doctor fixer；保留现有登录。\n'
+                status=1
+                continue
+            fi
+            if who=$(identity "$name") && [ -n "$who" ] && [ "$who" != null ]; then
+                printf '%s\tyes\t%s\t-\n' "$name" "$who"
+                continue
+            else
+                case "$name" in
+                    fixer|tinker) next='保留现有登录，请在助理专用环境核对身份与授权。' ;;
+                    gtm) next='cortex-gtm login --json' ;;
+                    dws) next='dws auth login' ;;
+                    *) next="$name login" ;;
+                esac
+                printf '%s\tyes\t%s\t%s\n' "$name" "${who:--}" "$next"
+            fi
+            status=1
+        done
+        exit "$status" ;;
+    install|upgrade)
+        action=$1
+        shift
+        names=$(read_manifest "$action" "$@")
+        if [ "$action" = install ] && [ "$#" = 0 ]; then
+            for name in $names; do
+                if tool=$(resolve "$name"); then installed; continue; fi
+                audience=$(read_manifest get "$name" audience)
+                printf '%s 未装：%s\n' "$name" "$audience"
+            done
+            exit 0
+        fi
+        set -- $names
+        tmp=$(mktemp -d)
+        trap 'rm -f "$tmp/install.sh"; rmdir "$tmp"' EXIT
+        for name do
+            url=$(read_manifest get "$name" installer).sh
+            if tool=$(resolve "$name"); then
+                if [ "$action" = install ]; then installed; continue; fi
+                if [ "$(read_manifest get "$name" selfUpgrade)" = True ]; then "$tool" upgrade; continue; fi
+            elif [ "$action" = upgrade ]; then continue; fi
+            curl -fsSL "$url" -o "$tmp/install.sh"
+            if [ "$(read_manifest get "$name" localBin)" = True ]; then sh "$tmp/install.sh" latest "$HOME/.local/bin"; else sh "$tmp/install.sh"; fi
+        done
+        if [ "$action" = install ]; then "$0" doctor "$@"; fi ;;
+    *) tool=$(resolve "${1-}") || { printf 'Usage: cortex install|upgrade|doctor|<tool> [args...]\n' >&2; exit 127; }
+        shift
+        exec "$tool" "$@" ;;
+esac

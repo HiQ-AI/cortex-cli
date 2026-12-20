@@ -1,0 +1,13 @@
+{
+  "tools": {
+    "tinker": {"commands": ["tinker", "hiq-editor"], "audience": "建数据、审数据的人", "installer": "https://download.hiq.earth/cli/tinker/install"},
+    "fixer": {"commands": ["cortex-fixer", "fixer"], "audience": "与数字员工协作的人", "installer": "https://download.hiq.earth/cli/fixer/latest/install", "version": "--version", "localBin": true},
+    "dws": {"commands": ["dws"], "audience": "使用钉钉的人", "installer": "https://raw.githubusercontent.com/DingTalk-Real-AI/dingtalk-workspace-cli/main/scripts/install", "selfUpgrade": true},
+    "gtm": {"commands": ["cortex-gtm"], "audience": "市场和销售", "installer": "https://download.hiq.earth/cli/cortex-gtm/latest/install"},
+    "handler": {"commands": ["cortex-handler", "handler"]}
+  },
+  "roles": {
+    "data": ["tinker", "fixer", "dws"],
+    "sales": ["gtm", "fixer", "dws"]
+  }
+}
