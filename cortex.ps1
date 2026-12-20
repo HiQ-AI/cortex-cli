@@ -1,10 +1,28 @@
 $ErrorActionPreference = 'Stop'
+$action = $args[0]
+if ($action -eq 'version') {
+    if ($env:VERSION) { $env:VERSION } else { '1.0.0' }
+    return
+}
+if ($action -eq 'skill') {
+    if ($args[1] -ne 'install' -or $args.Count -gt 3) { throw 'Usage: cortex skill install [directory]' }
+    $config = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME '.claude' }
+    $dir = if ($args[2]) { $args[2] } else { Join-Path $config 'skills/cortex' }
+    $dest = Join-Path $dir 'SKILL.md'
+    if ((Test-Path -LiteralPath $dest) -and (Get-Item -LiteralPath $dest).Length) { "Kept $dest"; return }
+    $src = Join-Path $PSScriptRoot 'skills/cortex/SKILL.md'
+    if (!(Test-Path -LiteralPath $src)) { $src = Join-Path $PSScriptRoot 'cortex-skill.md' }
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    Copy-Item -LiteralPath $src -Destination $dest
+    "Installed $dest"
+    return
+}
 $path = if ($env:CORTEX_MANIFEST) { $env:CORTEX_MANIFEST } else { Join-Path $PSScriptRoot 'cortex-manifest.json' }
 if (!$env:CORTEX_MANIFEST -and !(Test-Path -LiteralPath $path)) { $path = Join-Path $PSScriptRoot 'manifest.json' }
 $manifest = Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json
 $tools = $manifest.tools
 function Resolve-Tool($name) {
-    if ($name -notmatch '^[a-z0-9_-]+$') { throw 'Usage: cortex install|upgrade|doctor|<tool>' }
+    if ($name -notmatch '^[a-z0-9_-]+$') { throw 'Usage: cortex install|upgrade|doctor|version|skill install|<tool>' }
     $names = $tools.$name.commands
     if (!$names) { $names = @("cortex-$name") }
     foreach ($candidate in $names) {
@@ -20,7 +38,6 @@ function Show-Installed($name,$tool) {
     $version = & $tool $flag
     "$name 已装 $version，在 $tool"
 }
-$action = $args[0]
 $rest = @($args | Select-Object -Skip 1)
 if ($action -in 'install','upgrade','doctor') {
     $list = !$rest -and $action -eq 'install'

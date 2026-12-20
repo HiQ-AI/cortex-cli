@@ -80,6 +80,19 @@ installed() {
 }
 
 case "${1-}" in
+    version) printf '%s\n' "${VERSION:-1.0.0}" ;;
+    skill)
+        if [ "${2-}" != install ] || [ "$#" -gt 3 ]; then
+            printf 'Usage: cortex skill install [directory]\n' >&2
+            exit 2
+        fi
+        dest=${3:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/cortex}
+        if [ -s "$dest/SKILL.md" ]; then printf 'Kept %s/SKILL.md\n' "$dest"; exit 0; fi
+        src=$dir/skills/cortex/SKILL.md
+        if [ ! -f "$src" ]; then src=$dir/cortex-skill.md; fi
+        mkdir -p "$dest"
+        cp "$src" "$dest/SKILL.md"
+        printf 'Installed %s/SKILL.md\n' "$dest" ;;
     doctor)
         status=0
         printf 'Tool\tInstalled\tIdentity\tNext\n'
@@ -139,7 +152,7 @@ case "${1-}" in
             if [ "$(read_manifest get "$name" localBin)" = True ]; then sh "$tmp/install.sh" latest "$HOME/.local/bin"; else sh "$tmp/install.sh"; fi
         done
         if [ "$action" = install ]; then "$0" doctor "$@"; fi ;;
-    *) tool=$(resolve "${1-}") || { printf 'Usage: cortex install|upgrade|doctor|<tool> [args...]\n' >&2; exit 127; }
+    *) tool=$(resolve "${1-}") || { printf 'Usage: cortex install|upgrade|doctor|version|skill install|<tool> [args...]\n' >&2; exit 127; }
         shift
         exec "$tool" "$@" ;;
 esac

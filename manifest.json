@@ -1,15 +1,17 @@
 {
   "tools": {
-    "tinker": {"commands": ["tinker", "hiq-editor"], "audience": "建数据、审数据的人", "installer": "https://download.hiq.earth/cli/tinker/install"},
-    "fixer": {"commands": ["cortex-fixer", "fixer"], "audience": "与数字员工协作的人", "installer": "https://download.hiq.earth/cli/fixer/latest/install", "version": "--version", "localBin": true},
-    "handler": {"commands": ["cortex-handler", "handler"], "audience": "需要查库和审批的人", "installer": "https://download.hiq.earth/cli/handler/latest/install", "selfUpgrade": true},
-    "comms": {"commands": ["comms"], "audience": "需要盯 IM 消息的 Agent", "installer": "https://download.hiq.earth/cli/comms/latest/install"},
-    "merc": {"commands": ["merc"], "audience": "需要并行调度本地终端的人", "installer": "https://download.hiq.earth/cli/merc/latest/install"},
-    "dws": {"commands": ["dws"], "audience": "使用钉钉的人", "installer": "https://raw.githubusercontent.com/DingTalk-Real-AI/dingtalk-workspace-cli/main/scripts/install", "selfUpgrade": true},
-    "gtm": {"commands": ["cortex-gtm"], "audience": "市场和销售", "installer": "https://download.hiq.earth/cli/cortex-gtm/latest/install"}
+    "tinker": {"commands": ["tinker", "hiq-editor"], "audience": "编制与审核 LCA 数据集", "installer": "https://download.hiq.earth/cli/tinker/install"},
+    "fixer": {"commands": ["cortex-fixer", "fixer"], "audience": "与 AI 助理协作管理任务", "installer": "https://download.hiq.earth/cli/fixer/latest/install", "version": "--version", "localBin": true},
+    "handler": {"commands": ["cortex-handler", "handler"], "audience": "只读查询数据库", "installer": "https://download.hiq.earth/cli/handler/latest/install", "selfUpgrade": true},
+    "comms": {"commands": ["comms"], "audience": "监听即时消息", "installer": "https://download.hiq.earth/cli/comms/latest/install"},
+    "merc": {"commands": ["merc"], "audience": "并行管理本地终端会话", "installer": "https://download.hiq.earth/cli/merc/latest/install"},
+    "dws": {"commands": ["dws"], "audience": "使用钉钉协作", "installer": "https://raw.githubusercontent.com/DingTalk-Real-AI/dingtalk-workspace-cli/main/scripts/install", "selfUpgrade": true},
+    "gtm": {"commands": ["cortex-gtm"], "audience": "管理营销与销售活动", "installer": "https://download.hiq.earth/cli/cortex-gtm/latest/install"}
   },
   "roles": {
     "data": ["tinker", "fixer", "dws"],
-    "sales": ["gtm", "fixer", "dws"]
+    "sales": ["gtm", "fixer", "dws"],
+    "dev": ["fixer", "handler", "merc", "comms", "dws"],
+    "general": ["fixer", "dws"]
   }
 }
