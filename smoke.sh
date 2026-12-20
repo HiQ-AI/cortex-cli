@@ -18,7 +18,6 @@ printf 'custom\n' > "$work/custom/SKILL.md"
 [ "$(cat "$work/custom/SKILL.md")" = custom ]
 list=$(./cortex install)
 printf '%s\n' "$list" | grep -q '^tinker '
-printf '%s\n' "$list" | grep -q '^handler '
 printf '%s\n' "$list" | grep -q '^comms '
 printf '%s\n' "$list" | grep -q '^merc '
 export CORTEX_MANIFEST="$PWD/manifest.json"

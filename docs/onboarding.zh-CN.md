@@ -15,7 +15,7 @@
 | `@general` 通用 | fixer、dws | 任务与钉钉协作 |
 | `@data` 数据 | tinker、fixer、dws | 编制和审核 LCA 数据集 |
 | `@sales` 销售 | gtm、fixer、dws | 营销与销售 |
-| `@dev` 开发 | fixer、handler、merc、comms、dws | 数据库查询、终端会话与消息监听 |
+| `@dev` 开发 | fixer、merc、comms、dws | 终端会话、消息监听与任务协作 |
 
 执行 `cortex install '@data'` 或点名安装 `cortex install fixer dws`。PowerShell 中保留岗位名外的引号。安装会跳过已有工具，最后自动检查身份。岗位组合不授予权限。`cortex upgrade` 升级已装工具，`cortex upgrade fixer` 只升级一项。
 
@@ -31,16 +31,15 @@
 | Fixer | 先看 `cortex fixer login --help`。采用令牌时，在私密终端通过 `cortex fixer login <服务地址> --token-stdin` 的标准输入提供对应成员令牌。用 `cortex fixer whoami --json` 核对成员及归属人。 |
 | GTM | `cortex-gtm login --json` 发起设备授权，`cortex-gtm doctor --json` 核对用户和角色。 |
 | 钉钉 | `dws auth login` 后由本人扫码，执行 `dws auth status` 和 `dws contact +me` 核对。 |
-| Handler | 仅授权本人按部署环境和 `cortex handler login --help` 操作。入口只检查能否启动。 |
-| Merc | 本地会话，无需云端登录。用 `merc --help` 检查。 |
-| Comms | 使用钉钉登录，先核对 DWS 账号。 |
+| Merc | 本地会话，无需云端登录。用 `merc version` 检查。 |
+| Comms | 使用钉钉登录，先用 `comms status` 检查守护进程并核对 DWS 账号。 |
 
 再次执行 `cortex doctor`，只汇报实际接好的工具、身份与可用范围。配置阶段不发测试消息、不开测试单、不改业务数据。
 
 ## 排错、退出与撤销
 
 - 找不到命令：检查 PATH，重开终端。技能下载失败或超过 30 秒时，检查 HTTPS 网络，或将 `CORTEX_SKILL_URL` 指向可信的 Markdown 地址，再运行安装器。
-- 安装返回非零：先用 `cortex install` 看工具是否已装。`doctor` 跳过未安装项，对 Fixer 和 Tinker 会检查助理委托，本人登录也可能提示异常，保留原登录。本地工具不支持 `whoami` 时用自身帮助检查。设备码过期就重新发起该项授权；403 先核对账号权限。
+- 安装返回非零：先用 `cortex install` 看工具是否已装。`doctor` 跳过未安装项，会直接检查 `comms`（`comms status`）和 `merc`（`merc version`），对 Fixer 和 Tinker 会检查助理委托，本人登录也可能提示异常，保留原登录。设备码过期就重新发起该项授权；403 先核对账号权限。
 - 退出时使用对应工具支持的 `logout`，钉钉用 `dws auth logout`。在服务安全设置中撤销设备、委托或令牌，再用身份命令核对。删除入口不会撤销授权。
 
 ## 使用组织清单
