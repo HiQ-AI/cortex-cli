@@ -26,7 +26,7 @@ Agents: read [skills/cortex/SKILL.md](skills/cortex/SKILL.md) and [docs/onboardi
 | `@general` General | `fixer` tasks, `dws` DingTalk |
 | `@data` Data | `tinker` LCA dataset editing, `fixer`, `dws` |
 | `@sales` Sales | `gtm` marketing, `fixer`, `dws` |
-| `@dev` Development | `fixer`, `handler` database queries, `merc` terminal sessions, `comms` message monitoring, `dws` |
+| `@dev` Development | `fixer`, `merc` terminal sessions, `comms` message monitoring, `dws` |
 
 ## Quick Start
 
@@ -72,7 +72,6 @@ Standalone tools linked by the [Command Contract v1](https://github.com/HiQ-AI/c
 | [Fixer](https://github.com/HiQ-AI/fixer) | Shared task ledger and handoffs for people and AI agents | Self-hosted |
 | [Merc](https://github.com/HiQ-AI/merc) | Local multi-worker CLI session pool and message board | Local only |
 | [Comms](https://github.com/HiQ-AI/comms) | Resident IM watcher daemon and CLI for AI agents | Local only (`dws`) |
-| [Handler](https://github.com/HiQ-AI/handler) | Read-only database query, temp grants and change approvals | Self-hosted |
 | **[Cortex CLI](https://github.com/HiQ-AI/cortex-cli)** | Manifest-driven installer, upgrader and identity doctor | Local only |
 | [Tinker](https://github.com/HiQ-AI/tinker) | LCA dataset editor CLI and stdio MCP client | HiQ Editor account |
 | [Environmental Data](https://github.com/HiQ-AI/environmental-data) | Traceable LCA background data and published EPD search CLI | HiQ account (EPDs public) |

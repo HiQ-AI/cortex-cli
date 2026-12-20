@@ -15,7 +15,7 @@ Run `cortex version`, `cortex install` (inventory only), then `cortex doctor`. S
 | `@general` | fixer, dws | Tasks and DingTalk |
 | `@data` | tinker, fixer, dws | LCA dataset editing and review |
 | `@sales` | gtm, fixer, dws | Marketing and sales |
-| `@dev` | fixer, handler, merc, comms, dws | Database access, terminal sessions and messaging |
+| `@dev` | fixer, merc, comms, dws | Terminal sessions, messaging and tasks |
 
 Run `cortex install '@data'` or name tools, e.g. `cortex install fixer dws`. Keep the quotes around roles in PowerShell. Installation skips existing tools and runs diagnostics. Roles grant no permissions. `cortex upgrade` updates installed tools; `cortex upgrade fixer` targets one.
 
@@ -31,16 +31,15 @@ Only sign in when the tool has no session. Personal login is the default. Use `-
 | Fixer | Check `cortex fixer login --help` for your server. For token login, supply the appropriate member token privately through `cortex fixer login <server> --token-stdin`. Check member and owner with `cortex fixer whoami --json`. |
 | GTM | `cortex-gtm login --json` starts device authorization. Check user and role with `cortex-gtm doctor --json`. |
 | DingTalk | `dws auth login`, scan with DingTalk, then check `dws auth status` and `dws contact +me`. |
-| Handler | For authorized human users only. Follow `cortex handler login --help` for your deployment. Doctor checks startup only. |
-| Merc | Local sessions; no cloud login. Check `merc --help`. |
-| Comms | Uses the DingTalk session. Verify the DWS account before use. |
+| Merc | Local sessions; no cloud login. Check `merc version`. |
+| Comms | Uses the DingTalk session. Check `comms status` and verify the DWS account before use. |
 
 Run `cortex doctor` again. Report only verified identities and access. Do not send test messages, create tickets or change business data.
 
 ## Troubleshooting and revocation
 
 - Command missing: check PATH and reopen the terminal. If the skill download fails or times out after 30 seconds, check HTTPS access or set `CORTEX_SKILL_URL` to a trusted Markdown URL and rerun the installer.
-- Nonzero install result: check `cortex install` first. Doctor skips absent tools and can flag personal Fixer or Tinker sessions because it checks delegation. Keep those sessions. For local tools without `whoami`, check their own help. For expired device codes restart the affected authorization; for 403 check account permissions.
+- Nonzero install result: check `cortex install` first. Doctor skips absent tools, checks `comms` (`comms status`) and `merc` (`merc version`) locally, and can flag personal Fixer or Tinker sessions because it checks delegation. Keep those sessions. For expired device codes restart the affected authorization; for 403 check account permissions.
 - To disconnect, use the affected tool's `logout` where supported or `dws auth logout`. Revoke the device, delegation or token in the service's security settings and verify with its status command. Removing the launcher does not revoke access.
 
 ## Organization manifest
