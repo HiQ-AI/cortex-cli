@@ -16,9 +16,27 @@ Install, upgrade and check command-line tools from one manifest.
 
 The launcher runs locally without a HiQ account. Individual tools may require login.
 
-1. From this checkout on macOS or Linux, run `./cortex install` with Python 3 available.
-2. Review [manifest.json](manifest.json), then run `./cortex install fixer` to install Fixer.
-3. Run `./cortex doctor fixer`. For a user-wide installation, `sh install.sh` downloads the launcher and manifest to `~/.local/bin`. Windows users can run `./install.ps1`.
+macOS / Linux:
+
+```sh
+curl -fsSL https://download.hiq.earth/assistant/install.sh | sh
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://download.hiq.earth/assistant/install.ps1 | iex
+```
+
+Add `~/.local/bin` to `PATH`, then list and install tools from [manifest.json](manifest.json):
+
+```sh
+cortex install
+cortex install fixer handler comms merc
+cortex doctor fixer
+```
+
+Requires Python 3 on macOS / Linux.
 
 Any organization can supply its own `manifest.json`. Set `CORTEX_MANIFEST` to its local path or `CORTEX_MANIFEST_URL` to its download URL when running `install.sh`.
 
