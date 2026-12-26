@@ -28,6 +28,6 @@
 
 安装管家时从 `https://download.hiq.earth/assistant/manifest.json` 取[清单](manifest.json)，保存到管家旁的 `cortex-manifest.json`。安装时用 `CORTEX_MANIFEST_URL` 指定组织的清单地址；运行时用 `CORTEX_MANIFEST` 指定本地文件。清单决定执行哪些程序和安装脚本，只用可信来源。
 
-`tools` 按短名索引。`commands` 按优先级列出可执行文件，`audience` 说明适用对象。`installer` 为 CDN 脚本地址前缀，管家追加 `.sh` 或 `.ps1`，由安装脚本在安装前核对制品 SHA-256。省略 `installer` 只参与诊断。`version` 可改版本参数，`localBin` 在 Unix 传入 `latest` 和本地 bin 目录，`selfUpgrade` 调用工具的 `upgrade`。
+`tools` 按短名索引。`commands` 按优先级列出可执行文件，`audience` 说明适用对象。`installer` 为**无后缀的** CDN 脚本地址前缀（禁止手填 `.sh` 或 `.ps1`），管家按平台追加 `.sh` 或 `.ps1`，由安装脚本在安装前核对制品 SHA-256。省略 `installer` 只参与诊断。`version` 可改版本参数，`localBin` 在 Unix 传入 `latest` 和本地 bin 目录，`selfUpgrade` 调用工具的 `upgrade`。
 
-`roles` 把岗位映射到短名列表。`cortex install` 列出工具，`cortex install '@sales'` 安装销售组合，`cortex doctor '@data'` 检查数据组合，`cortex upgrade` 只升级已安装的工具。岗位组合不改变授权。
+`roles` 把岗位映射到短名列表。`cortex install` 列出工具，`cortex install '@general'` 安装通用组合，`cortex doctor '@data'` 检查数据组合，`cortex upgrade` 只升级已安装的工具。岗位组合不改变授权。

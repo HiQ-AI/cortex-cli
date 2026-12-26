@@ -4,12 +4,10 @@
     "fixer": {"commands": ["cortex-fixer", "fixer"], "audience": "与 AI 助理协作管理任务", "installer": "https://download.hiq.earth/cli/fixer/latest/install", "version": "--version", "localBin": true},
     "comms": {"commands": ["comms"], "audience": "监听即时消息", "installer": "https://download.hiq.earth/cli/comms/latest/install"},
     "merc": {"commands": ["merc"], "audience": "并行管理本地终端会话", "installer": "https://download.hiq.earth/cli/merc/latest/install"},
-    "dws": {"commands": ["dws"], "audience": "使用钉钉协作", "installer": "https://raw.githubusercontent.com/DingTalk-Real-AI/dingtalk-workspace-cli/main/scripts/install", "selfUpgrade": true},
-    "gtm": {"commands": ["cortex-gtm"], "audience": "管理营销与销售活动", "installer": "https://download.hiq.earth/cli/cortex-gtm/latest/install"}
+    "dws": {"commands": ["dws"], "audience": "使用钉钉协作", "installer": "https://raw.githubusercontent.com/DingTalk-Real-AI/dingtalk-workspace-cli/main/scripts/install", "selfUpgrade": true}
   },
   "roles": {
     "data": ["tinker", "fixer", "dws"],
-    "sales": ["gtm", "fixer", "dws"],
     "dev": ["fixer", "merc", "comms", "dws"],
     "general": ["fixer", "dws"]
   }

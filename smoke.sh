@@ -20,8 +20,18 @@ list=$(./cortex install)
 printf '%s\n' "$list" | grep -q '^tinker '
 printf '%s\n' "$list" | grep -q '^comms '
 printf '%s\n' "$list" | grep -q '^merc '
+python3 -I -c '
+import json, sys
+with open("manifest.json", encoding="utf-8") as f:
+    m = json.load(f)
+assert "gtm" not in m["tools"], "internal tool gtm must not be in public manifest"
+assert "sales" not in m["roles"], "internal role sales must not be in public manifest"
+for name, spec in m["tools"].items():
+    inst = spec.get("installer", "")
+    assert not inst.endswith((".sh", ".ps1")), f"installer for {name} must not end with .sh or .ps1: {inst}"
+'
 export CORTEX_MANIFEST="$PWD/manifest.json"
-for role in @dev @general @sales @data; do
+for role in @dev @general @data; do
     ./cortex doctor "$role" >/dev/null
 done
 if ./cortex install '@unknown' 2>/dev/null; then exit 1; fi
@@ -39,19 +49,9 @@ cat > "$work/bin/merc" <<'EOF'
 [ "${1-}" = version ] && { printf 'v0.1.1\n'; exit 0; }
 exit 2
 EOF
-cat > "$work/bin/cortex-gtm" <<'EOF'
-#!/bin/sh
-printf 'boom\n' >&2
-printf '{"ok":false}\n'
-exit 3
-EOF
-chmod +x "$work/bin/comms" "$work/bin/merc" "$work/bin/cortex-gtm"
+chmod +x "$work/bin/comms" "$work/bin/merc"
 doc_ok=$(PATH="$work/bin:$PATH" ./cortex doctor comms merc)
 printf '%s\n' "$doc_ok" | grep -q '^comms	yes	local (daemon running)	-$'
 printf '%s\n' "$doc_ok" | grep -q '^merc	yes	local (v0.1.1)	-$'
 if doc_down=$(PATH="$work/bin:$PATH" FAKE_COMMS_RC=1 ./cortex doctor comms); then exit 1; fi
 printf '%s\n' "$doc_down" | grep -q '^comms	yes	local (daemon down)	comms status$'
-gtm_err="$work/gtm.err"
-if doc_gtm=$(PATH="$work/bin:$PATH" ./cortex doctor gtm 2>"$gtm_err"); then exit 1; fi
-[ ! -s "$gtm_err" ]
-printf '%s\n' "$doc_gtm" | grep -q '^gtm	yes	-	cortex-gtm login --json$'

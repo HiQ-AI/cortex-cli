@@ -14,7 +14,6 @@
 | --- | --- | --- |
 | `@general` 通用 | fixer、dws | 任务与钉钉协作 |
 | `@data` 数据 | tinker、fixer、dws | 编制和审核 LCA 数据集 |
-| `@sales` 销售 | gtm、fixer、dws | 营销与销售 |
 | `@dev` 开发 | fixer、merc、comms、dws | 终端会话、消息监听与任务协作 |
 
 执行 `cortex install '@data'` 或点名安装 `cortex install fixer dws`。PowerShell 中保留岗位名外的引号。安装会跳过已有工具，最后自动检查身份。岗位组合不授予权限。`cortex upgrade` 升级已装工具，`cortex upgrade fixer` 只升级一项。
@@ -29,7 +28,6 @@
 | --- | --- |
 | Tinker | 本人用 `tinker login`，助理委托用 `tinker login --agent`。在浏览器选择企业，用 `tinker whoami --json` 核对。 |
 | Fixer | 先看 `cortex fixer login --help`。采用令牌时，在私密终端通过 `cortex fixer login <服务地址> --token-stdin` 的标准输入提供对应成员令牌。用 `cortex fixer whoami --json` 核对成员及归属人。 |
-| GTM | `cortex-gtm login --json` 发起设备授权，`cortex-gtm doctor --json` 核对用户和角色。 |
 | 钉钉 | `dws auth login` 后由本人扫码，执行 `dws auth status` 和 `dws contact +me` 核对。 |
 | Merc | 本地会话，无需云端登录。用 `merc version` 检查。 |
 | Comms | 使用钉钉登录，先用 `comms status` 检查守护进程并核对 DWS 账号。 |
@@ -44,4 +42,4 @@
 
 ## 使用组织清单
 
-复制 [manifest.json](../manifest.json)。在 `tools` 中填写可执行文件名列表 `commands`、适用对象 `audience` 和不带 `.sh` 或 `.ps1` 的可信 `installer` 地址。省略安装器则只参与诊断。`roles` 将岗位映射到工具短名，例如 `"general": ["fixer", "dws"]`。运行时用 `CORTEX_MANIFEST` 指向本地文件，或在运行任一安装器前设置 `CORTEX_MANIFEST_URL`，更新时沿用。清单决定执行哪些程序，只用可信来源，不写凭据。
+复制 [manifest.json](../manifest.json)。在 `tools` 中填写可执行文件名列表 `commands`、适用对象 `audience` 和**禁止带 `.sh` 或 `.ps1` 后缀**的可信 `installer` 前缀地址（管家会自动追加 `.sh` 或 `.ps1`）。省略安装器则只参与诊断。`roles` 将岗位映射到工具短名，例如 `"general": ["fixer", "dws"]`。运行时用 `CORTEX_MANIFEST` 指向本地文件，或在运行任一安装器前设置 `CORTEX_MANIFEST_URL`，更新时沿用。清单决定执行哪些程序，只用可信来源，不写凭据。
