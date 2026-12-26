@@ -14,7 +14,6 @@ Run `cortex version`, `cortex install` (inventory only), then `cortex doctor`. S
 | --- | --- | --- |
 | `@general` | fixer, dws | Tasks and DingTalk |
 | `@data` | tinker, fixer, dws | LCA dataset editing and review |
-| `@sales` | gtm, fixer, dws | Marketing and sales |
 | `@dev` | fixer, merc, comms, dws | Terminal sessions, messaging and tasks |
 
 Run `cortex install '@data'` or name tools, e.g. `cortex install fixer dws`. Keep the quotes around roles in PowerShell. Installation skips existing tools and runs diagnostics. Roles grant no permissions. `cortex upgrade` updates installed tools; `cortex upgrade fixer` targets one.
@@ -29,7 +28,6 @@ Only sign in when the tool has no session. Personal login is the default. Use `-
 | --- | --- |
 | Tinker | `tinker login` for yourself or `tinker login --agent` for delegation. Select the organization in the browser. Check `tinker whoami --json`. |
 | Fixer | Check `cortex fixer login --help` for your server. For token login, supply the appropriate member token privately through `cortex fixer login <server> --token-stdin`. Check member and owner with `cortex fixer whoami --json`. |
-| GTM | `cortex-gtm login --json` starts device authorization. Check user and role with `cortex-gtm doctor --json`. |
 | DingTalk | `dws auth login`, scan with DingTalk, then check `dws auth status` and `dws contact +me`. |
 | Merc | Local sessions; no cloud login. Check `merc version`. |
 | Comms | Uses the DingTalk session. Check `comms status` and verify the DWS account before use. |
@@ -44,4 +42,4 @@ Run `cortex doctor` again. Report only verified identities and access. Do not se
 
 ## Organization manifest
 
-Copy [manifest.json](../manifest.json). Set `tools` entries with executable names in `commands`, an `audience` and a trusted `installer` URL without `.sh` or `.ps1`. Omit the installer for diagnostics only. Map role names to tool keys under `roles`, e.g. `"general": ["fixer", "dws"]`. Set `CORTEX_MANIFEST` to the local file at runtime or `CORTEX_MANIFEST_URL` before running either installer. Keep this override on upgrades. The manifest selects executable code: review sources and keep credentials out of it.
+Copy [manifest.json](../manifest.json). Set `tools` entries with executable names in `commands`, an `audience` and a trusted `installer` URL **without** `.sh` or `.ps1` (do not add a suffix; the launcher appends `.sh` or `.ps1`). Omit the installer for diagnostics only. Map role names to tool keys under `roles`, e.g. `"general": ["fixer", "dws"]`. Set `CORTEX_MANIFEST` to the local file at runtime or `CORTEX_MANIFEST_URL` before running either installer. Keep this override on upgrades. The manifest selects executable code: review sources and keep credentials out of it.

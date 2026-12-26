@@ -155,15 +155,6 @@ if ($action -eq 'doctor') {
                 $actor = if ($i.act.sub) { "助理：$($i.act.sub)" } else { '无助理委托' }
                 if ($i) { "授权人：$($i.userName) $($i.sub) 企业：$($i.tenantName) $($i.tenantId) $actor" }
             }
-            gtm {
-                try {
-                    $ErrorActionPreference = 'Continue'
-                    $gtmResult = & $tool doctor --json 2>$null
-                } finally {
-                    $ErrorActionPreference = 'Stop'
-                }
-                if ($LASTEXITCODE -eq 0 -and $gtmResult) { ($gtmResult | ConvertFrom-Json).data.userId }
-            }
             dws { & $tool contact +me --format json --jq '.name // .data.name' }
             default { (& $tool whoami --json | ConvertFrom-Json).userId }
         }
@@ -171,7 +162,6 @@ if ($action -eq 'doctor') {
         if (!$authorized -or $LASTEXITCODE -or !$who -or $who -eq 'null') {
             $status = 1
             if ($name -in 'fixer','tinker') { $next = '保留现有登录，请在助理专用环境核对身份与授权。' }
-            if ($name -eq 'gtm') { $next = 'cortex-gtm login --json' }
             if ($name -eq 'dws') { $next = 'dws auth login' }
             if ($next -eq '-') { $next = "$name login" }
             if (!$who) { $who = '-' }

@@ -14,7 +14,7 @@ Agent 优先读 [skills/cortex/SKILL.md](skills/cortex/SKILL.md) 和 [docs/onboa
 
 ## 适用场景
 
-- **按岗位一键配环境。** 给新同事或 AI Agent 只发这一个仓库地址（`@dev`、`@data`、`@sales`、`@general`），不必逐个分发 5～7 份安装脚本和登录清单。
+- **按岗位一键配环境。** 给新同事或 AI Agent 只发这一个仓库地址（`@dev`、`@data`、`@general`），不必逐个分发 5～7 份安装脚本和登录清单。
 - **统一体检与升级。** 用 `cortex doctor` 一次检查各工具版本与登录态，用 `cortex upgrade` 升级，并可通过 `CORTEX_MANIFEST_URL` 切换成团队自己的 `manifest.json`。
 
 **不需要用 Cortex CLI 的情况：** 只想装某一个单独工具时（每个工具都可以独立安装使用）。
@@ -25,7 +25,6 @@ Agent 优先读 [skills/cortex/SKILL.md](skills/cortex/SKILL.md) 和 [docs/onboa
 | --- | --- |
 | `@general` 通用 | `fixer` 任务协作、`dws` 钉钉 |
 | `@data` 数据 | `tinker` LCA 数据集编辑、`fixer`、`dws` |
-| `@sales` 销售 | `gtm` 营销管理、`fixer`、`dws` |
 | `@dev` 开发 | `fixer`、`merc` 终端管理、`comms` 消息监听、`dws` |
 
 ## 快速上手

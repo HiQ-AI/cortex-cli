@@ -66,8 +66,6 @@ actor = (i.get("act") or {}).get("sub")
 print("授权人：", i.get("userName", ""), i["sub"], "企业：", i.get("tenantName", ""), i.get("tenantId", ""), "助理：" + actor if actor else "无助理委托")
 sys.exit(0 if actor and i["sub"] and i.get("tenantId") else 1)
 ' "$1" ;;
-        gtm) result=$("$tool" doctor --json 2>/dev/null) || return 1
-            printf '%s' "$result" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["data"]["userId"])' ;;
         dws) "$tool" contact +me --format json --jq '.name // .data.name' ;;
         *) "$tool" whoami --json | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["userId"])' ;;
     esac
@@ -136,7 +134,6 @@ case "${1-}" in
             else
                 case "$name" in
                     fixer|tinker) next='保留现有登录，请在助理专用环境核对身份与授权。' ;;
-                    gtm) next='cortex-gtm login --json' ;;
                     dws) next='dws auth login' ;;
                     *) next="$name login" ;;
                 esac
